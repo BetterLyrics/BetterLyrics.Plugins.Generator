@@ -10,7 +10,7 @@
 		<PackAsTool>true</PackAsTool>
 		<ToolCommandName>blp-new</ToolCommandName>
 		<PackageId>BetterLyrics.Plugins.Generator</PackageId>
-		<Version>0.1.1</Version>
+		<Version>0.1.2</Version>
 		<Authors>jayfunc</Authors>
 		<Description>Interactive generator for BetterLyrics plugin repositories.</Description>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
