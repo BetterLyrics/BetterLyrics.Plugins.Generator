@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.x'
+
+      - name: Test
+        run: dotnet test tests/BetterLyrics.Plugins.Generator.Core.Tests/BetterLyrics.Plugins.Generator.Core.Tests.csproj -c Release
+
+      - name: Pack
+        run: dotnet pack src/BetterLyrics.Plugins.Generator/BetterLyrics.Plugins.Generator.csproj -c Release -o artifacts
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BetterLyrics.Plugins.Generator
+          path: artifacts/*.nupkg
+          if-no-files-found: error

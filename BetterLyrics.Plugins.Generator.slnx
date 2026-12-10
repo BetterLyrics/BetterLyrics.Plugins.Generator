@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/BetterLyrics.Plugins.Generator/BetterLyrics.Plugins.Generator.csproj" />
+  <Project Path="src/BetterLyrics.Plugins.Generator.Core/BetterLyrics.Plugins.Generator.Core.csproj" />
+  <Project Path="tests/BetterLyrics.Plugins.Generator.Core.Tests/BetterLyrics.Plugins.Generator.Core.Tests.csproj" />
+</Solution>
