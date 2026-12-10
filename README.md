@@ -128,4 +128,4 @@ creates the package and activates the policy for this repository.
 
 ## License
 
-MIT. Generated plugins are licensed under GPL-3.0, matching the BetterLyrics plugin template.
+MIT. Generated plugins are licensed under GPL-3.0 because they reference the GPL-3.0 `BetterLyrics.Sdk`.
