@@ -1,0 +1,81 @@
+name: Publish
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to publish, without the leading v
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.x'
+
+      - name: Resolve version
+        id: version
+        shell: pwsh
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            $version = $env:GITHUB_REF_NAME.TrimStart('v')
+          }
+          else {
+            $version = $env:INPUT_VERSION
+          }
+
+          if ($version -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$') {
+            throw "Invalid package version '$version'."
+          }
+
+          "version=$version" >> $env:GITHUB_OUTPUT
+          Write-Host "Package version: $version"
+
+      - name: Test
+        run: dotnet test tests/BetterLyrics.Plugins.Generator.Core.Tests/BetterLyrics.Plugins.Generator.Core.Tests.csproj -c Release
+
+      - name: Pack
+        run: dotnet pack src/BetterLyrics.Plugins.Generator/BetterLyrics.Plugins.Generator.csproj -c Release -o artifacts -p:Version=${{ steps.version.outputs.version }}
+
+      - name: Push to NuGet
+        shell: pwsh
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:NUGET_API_KEY)) {
+            throw 'Add the NUGET_API_KEY repository secret before publishing.'
+          }
+
+          $packages = Get-ChildItem -LiteralPath artifacts -Filter '*.nupkg'
+          if (-not $packages) {
+            throw 'No package was produced.'
+          }
+
+          foreach ($package in $packages) {
+            dotnet nuget push $package.FullName --api-key $env:NUGET_API_KEY --source https://api.nuget.org/v3/index.json --skip-duplicate
+            if ($LASTEXITCODE -ne 0) {
+              exit $LASTEXITCODE
+            }
+          }
+
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: BetterLyrics.Plugins.Generator.${{ steps.version.outputs.version }}
+          path: artifacts/*.nupkg
+          if-no-files-found: error

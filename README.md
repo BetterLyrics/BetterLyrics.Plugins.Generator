@@ -96,6 +96,23 @@ dotnet pack src/BetterLyrics.Plugins.Generator -c Release
 `BetterLyrics.Plugins.Generator.Core` contains the generator and has no UI dependencies, so other hosts (for example a
 future Visual Studio extension) can reuse it.
 
+## Continuous integration
+
+`ci.yml` runs on every push to `main`, every pull request and manual dispatch. It has no path filters: documentation
+changes run the same tests and pack because `README.md` is embedded in the NuGet package.
+
+## Releasing
+
+`publish.yml` tests, packs and pushes the tool to NuGet.org when a `v*` tag is pushed, or when dispatched manually
+with a version. Add a `NUGET_API_KEY` repository secret first.
+
+```shell
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+The package version comes from the tag; the version in the project file is only a local fallback.
+
 ## License
 
 MIT. Generated plugins are licensed under GPL-3.0, matching the BetterLyrics plugin template.
