@@ -103,15 +103,28 @@ changes run the same tests and pack because `README.md` is embedded in the NuGet
 
 ## Releasing
 
-`publish.yml` tests, packs and pushes the tool to NuGet.org when a `v*` tag is pushed, or when dispatched manually
-with a version. Add a `NUGET_API_KEY` repository secret first.
+`publish.yml` tests, packs and publishes the tool with NuGet **Trusted Publishing** when a `v*` tag is pushed or a
+version is dispatched manually. No long-lived NuGet API key is stored.
+
+Configure both sides once:
+
+1. On nuget.org open **Trusted Publishing** and add a policy:
+   - **Package owner**: the account or organization that owns the `BetterLyrics.*` packages;
+   - **Repository owner**: `BetterLyrics`;
+   - **Repository**: `BetterLyrics.Plugins.Generator`;
+   - **Workflow file**: `publish.yml` (file name only);
+   - **Environment**: leave empty;
+   - **Scopes**: allow pushing new packages and new versions, glob `BetterLyrics.Plugins.Generator`.
+2. In GitHub, add an Actions secret `NUGET_USER` whose value is the nuget.org **username** (profile name, not email).
+   `NuGet/login@v1` exchanges a short-lived OIDC token for a one-hour API key.
 
 ```shell
 git tag v0.1.0
 git push origin v0.1.0
 ```
 
-The package version comes from the tag; the version in the project file is only a local fallback.
+The package version comes from the tag; the version in the project file is only a local fallback. The first publish
+creates the package and activates the policy for this repository.
 
 ## License
 

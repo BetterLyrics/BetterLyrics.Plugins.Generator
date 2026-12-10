@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 jobs:
   publish:
@@ -52,13 +53,19 @@ jobs:
       - name: Pack
         run: dotnet pack src/BetterLyrics.Plugins.Generator/BetterLyrics.Plugins.Generator.csproj -c Release -o artifacts -p:Version=${{ steps.version.outputs.version }}
 
+      - name: NuGet login (OIDC)
+        uses: NuGet/login@v1
+        id: login
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
       - name: Push to NuGet
         shell: pwsh
         env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
         run: |
           if ([string]::IsNullOrWhiteSpace($env:NUGET_API_KEY)) {
-            throw 'Add the NUGET_API_KEY repository secret before publishing.'
+            throw 'NuGet login did not return an API key. Check the NUGET_USER secret and the Trusted Publishing policy.'
           }
 
           $packages = Get-ChildItem -LiteralPath artifacts -Filter '*.nupkg'
