@@ -43,6 +43,6 @@ public sealed class PluginOptions
 
 public static class PackageVersions
 {
-    public const string Sdk = "1.1.0";
+    public const string Sdk = "1.2.0";
     public const string DevTools = "1.0.5";
 }
